@@ -306,6 +306,7 @@ footer a{color:var(--led)}
 .pend{border-left:4px solid var(--brickbg);background:var(--soft);padding:10px 14px;font-size:17px;margin-top:12px}
 .pend b{color:var(--brick)}
 @media(max-width:700px){.streak{padding:2px 8px}.streak .sbn{font-size:21px}.board span{font-size:12px}}
+.lbsteps{margin:8px 0 10px;padding-left:1.5em}.lbsteps li{margin:5px 0;line-height:1.6}
 </style>
 </head>
 <body>
@@ -15788,7 +15789,7 @@ function shareText(){const p=R.profiles[R.current],s=stOf(p.st);return `${dn(p.n
 function renderBoard(){
  const root=$('#boardRoot'),p=R.profiles[R.current],on=!!p.st.settings.board;
  let shared='';
- if(BSTATE==='nodb')shared=`<div class="card mt goldc"><h3>共用排行榜需要登入 Claude</h3><p>沒有登入一樣可以每天練習、看下面「這台裝置」的排行，也可以複製成績貼到 LINE 群組跟朋友比一比。</p></div>`;
+ if(BSTATE==='nodb')shared=(window.claude&&window.claude.use)?`<div class="card mt goldc"><h3>登入 Claude，就能加入共用排行榜</h3><p>你現在打開的是可以加入排行榜的版本，只差登入：</p><ol class="lbsteps"><li>用你自己的 Claude 帳號登入（還沒有帳號的話，先註冊一個）。</li><li>登入後，再從老師給你的同一個連結打開這個 App。</li><li>到「排行榜」填暱稱、按「儲存」，再按「加入排行榜」。</li></ol><p class="zh">不登入也可以照常每天練習、看下面「這台裝置」的排行，或複製成績貼到 LINE 群組。</p></div>`:`<div class="card mt goldc"><h3>這個版本沒有共用排行榜</h3><p>每日練習、評分、範例答案和朗讀，這裡都能照常使用。共用排行榜只在 claude.ai 上的版本才有，想和大家一起比的話：</p><ol class="lbsteps"><li>向分享這個 App 的老師要 claude.ai 版的連結。</li><li>打開連結，用你自己的 Claude 帳號登入（還沒有帳號的話，先註冊一個）。</li><li>到「排行榜」填暱稱、按「儲存」，再按「加入排行榜」。</li></ol><p class="zh">這個版本的進度只存在這台裝置的瀏覽器裡，換到 claude.ai 版會從頭開始記錄。現在也可以看下面「這台裝置」的排行，或複製成績貼到 LINE 群組。</p></div>`;
  else if(BSTATE==='wait'||BSTATE==='loading')shared=`<div class="card mt"><p class="zh">排行榜載入中…</p></div>`;
  else if(BSTATE==='slow'||BSTATE==='err')shared=`<div class="card mt"><p class="zh">目前連不上共用排行榜，練習一樣會記錄。</p>${BOARD.length?lbTable(rowsFrom(BOARD.flatMap(d=>(Array.isArray(d.data.entries)?d.data.entries:[]).map(x=>({...x,me:d.id===UID})))),50):''}</div>`;
  else{const rows=rowsFrom(BOARD.flatMap(d=>(Array.isArray(d.data.entries)?d.data.entries:[]).slice(0,8).map(x=>({...x,me:d.id===UID}))));
@@ -15800,7 +15801,7 @@ function renderBoard(){
    `<h3>要不要加入，由你決定</h3><p>「${esc(dn(p.name))}」目前沒有加入排行榜，不加入也能照常練習。</p>
    <div class="row"><button class="btn b1" id="joinLb">加入排行榜</button></div>`}
    <div class="row mt"><label for="lbNick">暱稱</label><input id="lbNick" maxlength="20" placeholder="暱稱" value="${isAnon(p.name)?'':esc(p.name)}" style="min-height:44px;border-radius:10px;border:2px solid var(--line);padding:6px 10px;font-size:16px;background:var(--paper)"><button class="btn b3" id="lbNickOk">儲存</button></div>
-   <p class="zh">只會顯示暱稱、完成天數、連續天數和練過的單字數。請用暱稱，不要用真實姓名。</p></div>`;
+   <p class="zh">只會顯示暱稱、完成天數、連續天數和練過的單字數。請用暱稱，不要用真實姓名。</p><p class="zh">大家要從同一個連結打開，才會在同一張排行榜上。</p></div>`;
  const local=rowsFrom(Object.entries(R.profiles).map(([id,q])=>{const s=stOf(q.st),k=q.st.streak||{};return {nick:q.name,days:s.days,streak:k.count||0,sl:k.last||'',words:s.words,me:id===R.current}}));
  root.innerHTML=`<h2>排行榜</h2>${feedCard()}
  <p class="zh">依完成天數排名，其次是連續天數、單字數。</p>
@@ -15829,10 +15830,13 @@ function showGuide(){markSeen();overlay(`<div class="guide"><h2 style="text-alig
  <h3>8. 評分與範例答案</h3><p>每題 1 到 5 顆星，附建議和範例答案。登入 Claude 時由 Claude 評分，回饋以英文為主、附中文，範例答案也會針對題目另外寫；沒有登入時是簡易評分，看長度、用字變化和連接詞，範例答案則用 App 內建、每題寫好的版本。</p><p>範例答案下方有「播放範例」和「停止」：播放會用美式英語唸出整段，想再聽一次就再按播放。建議先看一遍、聽一遍，再自己照著說一次。iPhone 如果聽不到聲音，請關掉側邊的靜音開關並調大音量。</p>
  <h3>9. 持續練習的獎勵</h3>${REWARDS}<p class="zh">首頁會顯示連續天數，以及離下一次愛的鼓勵還有幾天。</p>
  <h3>10. 學習進度</h3><ul><li>打開「進度」，最上面是<b>學習進度</b>計分板：連續天數、最高連續、累計練習天數，以及三項全完成的天數。</li><li><b>完成整個題庫還要多久：</b>單字（共 12,006 個）、短口說句型（906 種）、長口說（901 題）各有一條進度條，顯示已練多少、完成幾 %、還要幾天和預計完成日期。</li><li>最下面一行是全部題庫預計完成的日期。預計日期是照每天都練來算的，有空檔的日子會往後延；每天的單字數改少，天數也會跟著變多。</li><li>首頁也有一行「題庫進度」，點一下就會到「進度」頁。</li></ul>
- <h3>11. 排行榜</h3><p>要不要加入由你決定，不加入也能照常練習；匿名使用的人要先取暱稱才能加入。打開「排行榜」按「加入排行榜」；想退出就按「退出排行榜」再確認，你的資料會從排行榜移除，之後也可以再加入。只顯示暱稱、完成天數、連續天數和單字數。</p>
+ <h3>11. 排行榜（怎麼和大家一起比）</h3><p>共用排行榜只在 claude.ai 上的版本才有，而且要登入 Claude 帳號；從其他網址（例如 GitHub）打開的版本可以完整練習，但沒有共用排行榜。</p>
+ <p><b>分享的老師：</b>在電腦上打開 claude.ai 上的這個 App，按「Share（分享）」開啟公開連結，把連結傳給學生。</p>
+ <p><b>學生：</b></p><ol class="lbsteps"><li>點老師給的連結打開 App。</li><li>用自己的 Claude 帳號登入；還沒有帳號的話，先註冊一個。</li><li>打開「排行榜」，在「暱稱」填一個暱稱，按「儲存」。</li><li>按「加入排行榜」，就會和大家出現在同一張榜上。</li></ol>
+ <p>大家要從同一個連結打開，才會在同一張排行榜上。要不要加入由你決定，不加入也能照常練習。想退出就按「退出排行榜」再確認，你的資料會從排行榜移除，之後也可以再加入。排行榜只顯示暱稱、完成天數、連續天數和單字數，請用暱稱，不要用真實姓名。</p>
  <h3>12. 今日動態</h3><p>「排行榜」頁的「今日動態」會顯示今天完成三項練習的排行榜成員，例如「Tiger 今天完成了」；有人完成時首頁也會出現一行提示。匿名或沒加入的人不會出現，退出排行榜後也會一起移除。</p>
  <h3>13. 托福考試日期</h3><p>首頁的「最近三次托福考試」卡片會列出台灣考場接下來的三次托福 iBT 考試日期，並附 ETS 報名連結，已過的日期會自動消失。報名前請一定到 ETS 確認日期、考場與名額。居家版每週 4 天、全天 24 小時開放。</p>
- <h3>14. 沒有 Claude 帳號</h3><p>沒有登入一樣可以完整做每日練習、聽發音、用鍵盤語音輸入、拿簡易評分和拍手，每題口說也都有可以播放的範例答案。共用排行榜和 Claude 的詳細評分需要登入；可以在「排行榜」頁按「複製」，把成績貼到 LINE 群組。</p>
+ <h3>14. 沒有 Claude 帳號</h3><p>沒有登入一樣可以完整做每日練習、聽發音、用鍵盤語音輸入、拿簡易評分和拍手，每題口說也都有可以播放的範例答案。共用排行榜和 Claude 的詳細評分需要登入 claude.ai 上的版本（做法見第 11 點）；沒登入時，可以在「排行榜」頁按「複製」，把成績貼到 LINE 群組。</p>
  <h3>15. 每天記得練</h3><p>網頁不能發通知，建議加到主畫面或書籤，每天固定時間打開。</p><ul><li><b>iPhone Safari：</b>按分享按鈕 → 加入主畫面。</li><li><b>iPhone Chrome：</b>按網址列右邊的分享按鈕 → 加入主畫面（需要 iOS 16.4 以上）。</li></ul>
  <h3>16. 聽發音</h3><p>按喇叭或「聽」的按鈕聽發音，語速可在「進度」調整。</p>
  <h3>17. 本說明與意見回饋</h3><p>本說明只在第一次使用時自動出現；之後要看，按最上方的「? 使用說明」，或在「更多練習與連結」裡找。建議與鼓勵，請寄到頁面最下方的電子郵件地址。</p>
