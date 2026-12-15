@@ -306,7 +306,7 @@ footer a{color:var(--led)}
 .pend{border-left:4px solid var(--brickbg);background:var(--soft);padding:10px 14px;font-size:17px;margin-top:12px}
 .pend b{color:var(--brick)}
 @media(max-width:700px){.streak{padding:2px 8px}.streak .sbn{font-size:21px}.board span{font-size:12px}}
-.lbsteps{margin:8px 0 10px;padding-left:1.5em}.lbsteps li{margin:5px 0;line-height:1.6}
+.lbsteps{margin:8px 0 10px;padding-left:1.5em}.dlk{font-size:15px;margin-left:4px;white-space:nowrap}.lbsteps li{margin:5px 0;line-height:1.6}
 </style>
 </head>
 <body>
@@ -357,6 +357,7 @@ footer a{color:var(--led)}
    <div class="card goldc"><h3>聊一聊</h3><p>任選話題開口回答，拿到評分與建議。</p><a class="btn b1" href="#speak-talk">打開</a></div>
    <div class="card crest"><h3>排行榜</h3><p>用暱稱看看大家練習的天數。</p><a class="btn b1" href="#board">打開</a></div>
    <div class="card ivyc"><h3>使用說明</h3><p>暱稱、每日練習、iPhone 與 Windows 怎麼說、獎勵。</p><button class="btn b1" id="guideBtn2" type="button">看說明</button></div>
+   <div class="card goldc"><h3>英漢字典</h3><p>查英文單字和片語的中文解釋、發音與例句。</p><a class="btn b1" href="https://darhsin.github.io/dictionary/" target="_blank" rel="noopener">查字典 ↗</a></div>
   </div>
   <div class="card mt">
    <div class="ets">
@@ -15337,7 +15338,7 @@ function renderShort(root){
   <p class="zh" style="margin-top:0">第 ${SP.k+1}／${n} 題：說一兩句，大約 10 到 20 秒。</p>
   <p style="font-size:22px;font-weight:600;margin:0 0 4px">${esc(it.q)}</p><p class="zh">${esc(it.zh)}</p>
   <p><b style="font-size:20px">${esc(it.w)}</b> <span class="zh">${esc(it.x.p)} ${esc(it.x.z)}</span></p>
-  <div class="row"><button class="btn b2 need-tts" id="play">${ic('spk')}單字</button></div>
+  <div class="row"><button class="btn b2 need-tts" id="play">${ic('spk')}單字</button>${dictA(it.w)}</div>
  </div>
  <div class="card mt">${recBlock('你說的內容','你說的句子會出現在這裡。')}
   <div class="row mt"><button class="btn b1" id="check">看評分與建議</button>${p.sres[SP.k]?'':'<button class="btn b3" id="skip">先跳過</button>'}</div></div>
@@ -15499,6 +15500,1315 @@ function grade(w,ok){const t=today();let v=S.vocab[w];if(!v){v={b:0,due:t,r:0,x:
 function blankOf(x){const stem=x.w.length>4?x.w.replace(/[ey]$/,''):x.w;const re=new RegExp('\\b'+stem+'[a-z]*','i');return re.test(x.e)?x.e.replace(re,'_____'):null}
 function boxName(v){if(!v)return'新字';if(v.b>=4)return'熟了';if(v.b>=2)return'漸漸熟';return'練習中'}
 
+const DICTU='https://darhsin.github.io/dictionary/';
+const NODICT=new Set(`core
+conservative
+make-up
+prerequisite course
+double major
+add/drop period
+course load
+full-time student
+part-time student
+academic advisor
+tutoring center
+writing center
+reference desk
+interlibrary loan
+late penalty
+plagiarism policy
+honor code
+open-book exam
+take-home exam
+research paper
+lab report
+problem set
+group project
+reading list
+required reading
+course packet
+study group
+study abroad
+exchange student
+student loan
+work-study
+campus job
+resident assistant
+meal plan
+dining hall
+student center
+campus shuttle
+parking permit
+graduation ceremony
+bachelor's degree
+thesis advisor
+journal article
+seminar room
+lecture hall
+lab partner
+career fair
+career center
+recommendation letter
+application deadline
+admissions office
+waitlist
+class schedule
+excused absence
+makeup exam
+grading scale
+course evaluation
+academic probation
+dean's list
+honors program
+independent study
+credit transfer
+carry-on
+immigration line
+connecting flight
+one-way ticket
+guided tour
+room service
+sightseeing tour
+road trip
+driver's license
+bike lane
+takeout
+farmers market
+refund policy
+online order
+tracking number
+water bill
+recycling bin
+esports
+final match
+World Cup
+fair play
+personal best
+workout routine
+comedy show
+weekend trip
+graduation party
+Mid-Autumn Festival
+Christmas
+Halloween
+book club
+DJ
+K-pop
+concert ticket
+live performance
+streaming service
+TV series
+reality show
+news program
+season finale
+web designer
+data analyst
+delivery driver
+product manager
+video editor
+game designer
+app developer
+web developer
+electrical engineer
+mechanical engineer
+chip designer
+lab technician
+research assistant
+visiting scholar
+career path
+job market
+job seeker
+job opening
+curriculum vitae
+skill set
+soft skills
+hard skills
+pay raise
+overtime pay
+paid leave
+commute time
+office space
+open office
+business casual
+performance review
+job security
+career change
+bubble tea
+mooncake
+street food
+food stall
+food truck
+café
+meal prep
+order food
+dairy-free
+low-fat
+sugar-free
+calorie count
+portion size
+nutrition label
+fresh produce
+T-shirt
+casual wear
+formal wear
+fashion trend
+stressed out
+MRT
+high-speed rail
+round-trip
+ride-sharing
+voice message
+reply all
+subject line
+video call
+group chat
+data plan
+power bank
+earbuds
+sticky note
+part-time job
+résumé
+boiling hot
+earthquake drill
+flood warning
+red envelope
+Ghost Festival
+Lantern Festival
+best friend
+fiancé
+wash the dishes
+do laundry
+take out the trash
+water the plants
+walk the dog
+go jogging
+catch a train
+ask for directions
+cross the street
+pay by card
+get a refund
+exchange money
+withdraw cash
+ATM
+quarter system
+doctoral student
+core curriculum
+credit hours
+withdraw from a course
+audit a class
+pass/fail
+midterm exam
+financial aid office
+counseling center
+health center
+campus security
+overdue fine
+renew a book
+check out a book
+study carrel
+computer lab
+declare a major
+student government
+club fair
+intramural sports
+varsity team
+campus tour
+self-confident
+old-fashioned
+collecting stamps
+cooking class
+reading club
+jigsaw puzzle
+online game
+kung fu
+pole vault
+team captain
+slam dunk
+sweat it out
+special effects
+fan club
+award ceremony
+battery charger
+ceiling fan
+air purifier
+rice cooker
+body wash
+ironing board
+cardboard box
+runny nose
+jet-lagged
+sick note
+up to date
+in accordance with
+to a large extent
+better late than never
+easier said than done
+it's up to you
+get the hang of it
+Asia
+Europe
+Africa
+North America
+South America
+Oceania
+Antarctica
+Japanese
+Korean
+Chinese
+American
+Canadian
+British
+French
+German
+Italian
+Spanish
+Portuguese
+Russian
+Indian
+Thai
+Filipino
+Indonesian
+Australian
+Mexican
+Brazilian
+Egyptian
+Greek
+Turkish
+Dutch
+Swedish
+Arabic
+Hindi
+Cantonese
+Taiwanese Hokkien
+Hakka
+exclamation mark
+quotation marks
+listening comprehension
+reading comprehension
+speaking test
+writing task
+integrated task
+independent task
+note-taking
+supporting detail
+thesis statement
+transition word
+word count
+practice test
+score report
+test center
+test date
+immigration counter
+business class
+overhead bin
+seatbelt sign
+sleeper train
+subway map
+taxi driver
+one-way street
+car wash
+rental car
+train track
+station platform
+ticket gate
+ticket machine
+transit card
+EasyCard
+night bus
+hot-air balloon
+ferry terminal
+boarding gate
+duty-free shop
+tourist trap
+local guide
+homestay
+vacation rental
+cancellation fee
+visa application
+passport photo
+USB drive
+memory card
+charging cable
+wireless charger
+app store
+mobile app
+search bar
+cloud storage
+backup copy
+file sharing
+video streaming
+online course
+online meeting
+mute button
+screen sharing
+voice assistant
+fingerprint scanner
+barcode
+content creator
+live chat
+comment section
+online review
+star rating
+internet addiction
+cyberbullying
+fact-checking
+online privacy
+personal data
+data breach
+terms of service
+privacy policy
+bug fix
+user account
+profile picture
+dark mode
+airplane mode
+factory reset
+screen protector
+phone case
+selfie stick
+3D printer
+gaming console
+wearable device
+temple fair
+night view
+scenic spot
+braised pork rice
+beef noodle soup
+shaved ice
+pineapple cake
+sun cake
+scallion pancake
+stinky tofu
+oyster omelet
+rice ball
+egg pancake
+tea egg
+dragon fruit
+wax apple
+bean sprouts
+maxim
+Mediterranean
+pole
+polish
+DNA
+RNA
+commensalism
+decomposer
+trophic level
+carrying capacity
+invasive species
+native species
+fossil record
+warm-blooded
+nocturnal animal
+stomach acid
+stimulus response
+marine biology
+specimen jar
+petri dish
+keystone species
+apex predator
+tide pool
+plate tectonics
+Richter scale
+dormant volcano
+igneous rock
+sedimentary rock
+metamorphic rock
+outer core
+inner core
+ice age
+ice sheet
+silt deposit
+mid-ocean ridge
+wave height
+radiometric dating
+half-life
+geologic time
+Jurassic
+mass extinction
+light-year
+Milky Way
+Big Bang
+dark energy
+white dwarf
+habitable zone
+moon phase
+crescent
+Kuiper Belt
+light pollution
+dwarf planet
+Venus
+Jupiter
+Saturn
+thermal energy
+melting point
+covalent bond
+ionic bond
+hunter-gatherer
+Bronze Age
+Iron Age
+Stone Age
+Paleolithic
+oral tradition
+Silk Road
+cultural diffusion
+rite of passage
+cave painting
+rock art
+city-state
+Industrial Revolution
+primary source
+secondary source
+Victorian
+Renaissance art
+self-portrait
+pottery wheel
+monetary policy
+demand curve
+wealth gap
+purchasing power
+target market
+consumer behavior
+focus group
+operant conditioning
+positive reinforcement
+intrinsic motivation
+extrinsic motivation
+short-term memory
+long-term memory
+memory retrieval
+REM sleep
+circadian rhythm
+self-confidence
+emotional intelligence
+nature versus nurture
+peer pressure
+social norm
+cognitive bias
+confirmation bias
+control group
+experimental group
+longitudinal study
+cross-sectional
+delayed gratification
+problem-solving
+critical thinking
+IQ
+learning style
+social media
+sibling rivalry
+carbon emissions
+renewable energy
+habitat loss
+ozone depletion
+single-use plastic
+wildlife reserve
+protected area
+sustainable development
+eco-friendly
+energy efficiency
+energy-efficient
+clean energy
+water shortage
+environmental impact
+rising sea levels
+melting glaciers
+extreme weather
+natural disaster
+heat island
+organic farming
+genetically modified
+GMO
+crop rotation
+crop yield
+food security
+waste management
+ecosystem services
+carbon sink
+coral bleaching
+ocean acidification
+biodiversity loss
+extinction rate
+keep track of
+make sense of
+come down with
+dive into
+lay out
+read up on
+sit in on
+in contrast
+in the short term
+by contrast
+from my perspective
+personally speaking
+it seems that
+as far as I know
+more importantly
+not only ... but also
+in light of
+in place of
+by means of
+with respect to
+aside from
+prior to
+data science
+web page
+URL
+email attachment
+inbox
+software update
+power supply
+signal processing
+3D printing
+battery life
+USB
+fiber optic
+uninstall
+social network
+data privacy
+online banking
+digital literacy
+GPS
+navigation app
+combustion engine
+wheel and axle
+wind turbine
+physical exam
+processed food
+whole grain
+sleep schedule
+cardio
+strength training
+gym membership
+personal trainer
+sedentary lifestyle
+public health
+medical research
+blood donation
+stress relief
+healthy habit
+civil rights
+United Nations
+campaign promise
+public spending
+term limit
+mass media
+breaking news
+social issue
+gender equality
+affordable housing
+animal rights
+bilingually
+harmfully
+numerously
+valuably
+the last straw
+a piece of advice
+make ends meet
+pull an all-nighter
+a drop in the bucket
+bite off more than you can chew
+every cloud has a silver lining
+get out of hand
+give it a shot
+hit the nail on the head
+it's not rocket science
+jump to conclusions
+let the cat out of the bag
+no pain, no gain
+on cloud nine
+pros and cons
+put yourself in someone's shoes
+save for a rainy day
+speak your mind
+take a rain check
+when pigs fly
+a win-win situation
+the big picture
+ups and downs
+odds and ends
+first and foremost
+sick and tired
+peace and quiet
+lifelong learning
+bucket list
+gap year
+work-life balance
+time management
+peer tutoring
+high-tech
+low-cost
+short-term
+cutting-edge
+face-to-face
+one-on-one
+first-hand
+last-minute
+narrow-minded
+self-motivated
+well-organized
+short-tempered
+absent-minded
+kind-hearted
+warm-hearted
+quick-witted
+strong-willed
+self-centered
+level-headed
+be good at
+be capable of
+be familiar with
+be satisfied with
+be concerned about
+be known for
+be similar to
+be based on
+be made of
+be supposed to
+be likely to
+be accustomed to
+be eager to
+be reluctant to
+be essential to
+be crucial to
+be committed to
+be devoted to
+be opposed to
+be prone to
+be subject to
+be entitled to
+be grateful for
+be suitable for
+be qualified for
+be short of
+be fond of
+be independent of
+be keen on
+be dependent on
+be focused on
+be hooked on
+take responsibility
+pay a visit
+do research
+give a presentation
+have an impact on
+play a role in
+come to a conclusion
+reach an agreement
+solve a problem
+meet a deadline
+set a goal
+achieve a goal
+save time
+spend time
+run a business
+attend a lecture
+conduct research
+gain experience
+earn a degree
+contribute to
+consist of
+result from
+react to
+marine ecosystem
+hydrothermal vent
+coral polyp
+sea urchin
+El Niño
+La Niña
+rainforest canopy
+tropical rainforest
+temperate forest
+boreal forest
+oxbow lake
+glacial lake
+crater lake
+volcanic island
+desert oasis
+drought-resistant
+migratory bird
+ant colony
+cherry blossom
+language acquisition
+nonverbal communication
+moral dilemma
+social mobility
+census data
+family structure
+single-parent family
+marriage rate
+divorce rate
+infrastructure project
+homeschooling
+standardized test
+tuition-free
+student-teacher ratio
+class size
+online learning
+distance learning
+e-learning
+blended learning
+flipped classroom
+lecture-based
+discussion-based
+classroom participation
+academic integrity
+homework load
+after-school program
+gifted student
+x-axis
+y-axis
+line graph
+energy conservation
+light wave
+electromagnetic wave
+gamma ray
+magnifying glass
+copper wire
+heat transfer
+pH
+pH scale
+neutral solution
+pure substance
+laboratory equipment
+Bunsen burner
+conduct an experiment
+carry out a survey
+collect data
+analyze data
+reach a conclusion
+test a hypothesis
+propose a theory
+support a claim
+provide evidence
+cite a source
+raise a question
+answer a question
+address an issue
+make up your mind
+take a course
+pay the price
+play a part
+give advice
+give rise to
+have an impact
+have an effect
+lose track of
+lose touch
+gain access
+set an example
+meet the requirements
+meet expectations
+break a record
+break the rules
+do damage
+follow instructions
+follow the rules
+follow advice
+hold a conference
+hold your breath
+attend class
+submit an assignment
+sign up for
+internet of things
+self-driving car
+Ohm's law
+sea level rise
+green energy
+stress management
+tectonic plate
+North Pole
+South Pole
+Neptune
+Uranus
+share price
+risk management
+trade war
+credit score
+checking account
+personal finance
+budget plan
+financial literacy
+marketing strategy
+after-sales service
+return policy
+job title
+career goal
+work ethic
+leadership skills
+communication skills
+problem-solving skills
+job satisfaction
+flexible hours
+nine-to-five
+laid off
+benefits package
+open-plan office
+client meeting
+networking event
+company culture
+startup culture
+corporate ladder
+shareholder meeting
+annual report
+quarterly earnings
+product launch
+customer feedback
+user experience
+cost-benefit
+break-even
+opposition party
+national security
+aging society
+cliché
+diaspora
+epiphany
+odyssey
+protégé
+spartan
+stoic
+titanic
+utopia
+fancily
+impractically
+lucratively
+anonymousness
+conspicuousness
+curiousness
+dubiousness
+enormousness
+expensiveness
+generousness
+impressiveness
+jealousness
+mysteriousness
+pensiveness
+powerfulness
+rigorousness
+selectiveness
+spontaneousness
+strenuousness
+tactfulness
+tediousness
+inconsequentiality
+intellectuality
+memorability
+potability
+tenability
+invigoration
+petrification
+exorbitance
+poignance
+contingence
+despondence
+lenience
+resplendence
+stridence
+apathetically
+contentiously
+derogatorily
+didactically
+discordantly
+ebulliently
+ephemerally
+equivocally
+eruditely
+esoterically
+fallaciously
+fractiously
+garrulously
+gregariously
+hereditarily
+imperatively
+indispensably
+indomitably
+insurmountably
+intractably
+intransigently
+intrepidly
+irately
+loquaciously
+mendaciously
+momentously
+nebulously
+nefariously
+opportunely
+pedantically
+perniciously
+presumptuously
+reprehensibly
+reticently
+sagaciously
+sanguinely
+speciously
+superciliously
+superfluously
+timorously
+tumultuously
+verbosely
+vindictively
+vivaciously
+DNA sequence
+energy flow
+sea ice
+fault zone
+kinetic theory
+law of gravity
+magnetic pole
+orbital period
+gravitational pull
+agricultural revolution
+nation-state
+colonial rule
+westward expansion
+voting rights
+women's suffrage
+law of demand
+perfect competition
+price elasticity
+market failure
+public good
+tragedy of the commons
+invisible hand
+balance of payments
+metropolitan area
+migration pattern
+dual citizenship
+minority group
+cultural identity
+cultural diversity
+melting pot
+news outlet
+target audience
+word choice
+active listening
+birth order
+child development
+midlife crisis
+multiple intelligences
+negative reinforcement
+cognitive dissonance
+bystander effect
+halo effect
+self-awareness
+growth mindset
+fixed mindset
+learned helplessness
+that being said
+extracurricular activity
+deadline extension
+guest speaker
+grading rubric
+brand loyalty
+carbon tax
+physical activity
+team player
+public speaking
+peer tutor
+insofar as
+provided that
+so as to
+hypothesis testing
+literature review
+fine arts
+performing arts
+visual arts
+historical fiction
+plot twist
+main character
+supporting role
+opening scene
+silent film
+music festival
+stage fright
+standing ovation
+street art
+steel frame
+reinforced concrete
+green building
+smart grid
+energy consumption
+fuel efficiency
+hybrid car
+check-in counter
+passport control
+local cuisine
+delivery fee
+free shipping
+web browser
+data analysis
+digital divide
+screen addiction
+media literacy
+viral video
+blog post
+online community
+eating habit
+vitamin deficiency
+sleep cycle
+power nap
+body clock
+healthy lifestyle
+stress level
+coping strategy
+support group
+peer support
+weight training
+cool-down
+sports injury
+individual sport
+penalty kick
+school spirit
+alma mater
+honor roll
+class rank
+letter of recommendation
+personal statement
+early admission
+orientation week
+course catalog
+study habits
+rote learning
+rough draft
+final draft
+page limit
+double-spaced
+font size
+citation style
+works cited
+in-text citation
+peer feedback
+teaching evaluation
+class participation
+attendance policy
+make-up exam
+public university
+high school diploma
+lab equipment
+data collection
+control variable
+statistical significance
+scatter plot
+autotroph
+heterotroph
+seed dispersal
+polar ice cap
+star cluster
+unpunctual
+untactful
+unthankful
+unenjoyable
+unessential
+accessibly
+accountably
+aerially
+cohesively
+comprehensibly
+contagiously
+desolately
+disappointedly
+dissimilarly
+enterprisingly
+flimsily
+hardily
+harrowingly
+hazardously
+heinously
+iconically
+illustriously
+immaturely
+inalienably
+incompatibly
+indigenously
+inhospitably
+insipidly
+intangibly
+invaluably
+invincibly
+latently
+mandatorily
+nocturnally
+nomadically
+obtusely
+opulently
+overbearingly
+pettily
+poisonously
+restfully
+sacredly
+sanely
+spaciously
+add up to
+boil down to
+clamp down on
+come into effect
+come up against
+crack down on
+face up to
+fill in for
+get through to
+go without
+grow out of
+make do with
+settle for
+stem from
+tie in with
+weed out
+oral history
+excavation site
+stone tool
+carbon-14
+pottery shard
+irrigation canal
+city wall
+movable type
+literacy rate
+narrative poem
+concluding sentence
+logical fallacy
+slippery slope
+ad hominem
+false dilemma
+circular reasoning
+reliable source
+primary data
+secondary data
+data set
+sample population
+pilot study
+cross-sectional study
+field study
+lab experiment
+double-blind
+peer-reviewed
+research question
+research method
+qualitative research
+quantitative research
+future research
+abstract thinking
+deductive reasoning
+inductive reasoning
+compare and contrast
+risk assessment
+mind map
+action plan
+long-term goal
+short-term goal
+to-do list
+priority list
+work schedule
+internship program
+entry-level job
+blue-collar
+startup capital
+quarterly report
+marketing campaign
+brand image
+customer base
+niche market
+a piece of the pie
+against all odds
+ahead of the curve
+at a crossroads
+at the end of the day
+back to the drawing board
+behind the scenes
+break new ground
+cross that bridge when we come to it
+cut to the chase
+few and far between
+get cold feet
+have a lot on my plate
+it goes without saying
+to make a long story short
+off the top of my head
+on the bright side
+over the moon
+practice makes perfect
+put all your eggs in one basket
+run out of steam
+step out of your comfort zone
+take with a grain of salt
+through thick and thin
+tip of the iceberg
+wake-up call
+win-win
+with flying colors
+work against the clock
+a learning experience
+broaden my horizons
+gain hands-on experience
+a sense of belonging
+a sense of achievement
+a sense of responsibility
+despite the fact that
+compared with
+I'd rather
+from my experience
+what's more
+to some degree
+skillfulness
+wittiness
+nosiness
+trickiness
+wordiness
+stomata
+phloem
+canopy layer
+forest floor
+leaf litter
+gene pool
+genetic drift
+gene flow
+shale gas
+fracking
+carbon capture
+emissions trading
+climate model
+typhoon season
+plum rain
+tropical storm
+storm surge
+evacuation route
+emergency kit
+disaster relief
+humanitarian aid
+Global South
+income gap
+checks and balances
+separation of powers
+civil liberties
+small claims court
+drinking age
+house rules
+ground rules
+terms and conditions
+user agreement
+consent form
+social butterfly
+peer mentor
+study buddy
+digital detox
+life hack
+sky lantern
+Tomb Sweeping Day
+Ghost Month
+motorcycle license
+metro card
+bike sharing
+street vendor
+tea plantation
+hot spring resort
+hiking trail
+mountain cabin
+sea of clouds
+night market snack
+coastal road`.split("\n"));
+function hasDict(w){return !NODICT.has(w)}
+function dictH(w){return DICTU+(w?'#'+encodeURIComponent(w):'')}
+function dictA(w,t){if(w&&!hasDict(w))return'';return `<a class="btn b3" href="${dictH(w)}" target="_blank" rel="noopener" aria-label="在英漢字典查 ${esc(w||'')}">${t||'查字典'} ↗</a>`}
 function renderWords(){
  const root=$('#wordsRoot');
  if(VC.mode==='cards')return renderCards(root);
@@ -15511,6 +16821,7 @@ function renderWords(){
   <div class="card crest"><div class="stat"><span class="big">${due}</span><span>可以複習</span></div><button class="btn b1 mt" id="goCards">${due?'開始複習':'學 5 個新字'}</button></div>
   <div class="card ivyc"><div class="stat"><span class="big">${seen}</span><span>已開始學</span></div><p class="zh">已熟記 ${kn} 個</p><button class="btn b1" id="goQuiz">小測驗</button></div>
   <div class="card goldc"><h3>單字表</h3><p class="zh">全部 ${WORDS.length.toLocaleString()} 個單字，附中文與例句。</p><button class="btn b3" id="goList">打開單字表</button></div>
+  <div class="card crest"><h3>英漢字典</h3><p class="zh">查任何英文單字和片語的中文解釋、發音與例句，會在新分頁打開。</p>${dictA('','打開英漢字典')}</div>
  </div>
  <div class="card mt row" style="justify-content:space-between">
   <label>每日單字數 <select id="npd">${[20,30,40,50].map(n=>`<option ${n===(S.settings.perDay||50)?'selected':''}>${n}</option>`).join('')}</select></label>
@@ -15533,7 +16844,7 @@ function renderCards(root){
   <div class="w">${esc(x.w)}</div><div class="zh">${esc(x.p)}</div>
   ${VC.flip?`<div class="m">${esc(x.z)}</div><div class="ex">${esc(x.e)}</div>`:'<div class="zh">點一下卡片，或按下面的「看中文」</div>'}
  </div>
- <div class="row mt" style="justify-content:center"><button class="btn b3 need-tts" id="sayW">${ic('spk')}單字</button>${VC.flip?'<button class="btn b3 need-tts" id="sayE">'+ic('spk')+'例句</button>':''}</div>
+ <div class="row mt" style="justify-content:center"><button class="btn b3 need-tts" id="sayW">${ic('spk')}單字</button>${VC.flip?'<button class="btn b3 need-tts" id="sayE">'+ic('spk')+'例句</button>'+dictA(x.w):''}</div>
  ${VC.flip?`<p class="zh" style="text-align:center;margin:14px 0 6px">這個字記住了嗎？按一個就會進到${VC.k+1<VC.q.length?'下一個字':'完成'}：</p><div class="row" style="justify-content:center"><button class="btn b3 startbig" id="no">還不熟　${VC.k+1<VC.q.length?'下一個字 →':'完成 ✓'}</button><button class="btn b1 startbig" id="yes">記住了　${VC.k+1<VC.q.length?'下一個字 →':'完成 ✓'}</button></div>`:'<div class="row mt" style="justify-content:center"><button class="btn b2 startbig" id="flip">看中文 ↓</button></div><p class="zh" style="text-align:center">先看中文，再選「記住了」或「還不熟」，就會進到下一個字。</p>'}</div>`;
  $('#exit').onclick=()=>{const d=VC.daily;VC={mode:'menu'};hardStop();location.hash=d?'home':'words';if(!d)renderWords()};
  const flip=()=>{if(!VC.flip){VC.flip=true;renderCards(root)}};
@@ -15584,7 +16895,7 @@ function renderList(root){
  $('#exit').onclick=()=>{VC={mode:'menu'};location.hash='words';renderWords()};
  let lim=200;const draw=()=>{const q=($('#wq').value||'').trim().toLowerCase();VC.q=q;
   const all=WORDS.filter(x=>!q||x.w.toLowerCase().includes(q)||x.z.includes(q)),rows=all.slice(0,lim);
-  $('#wlist').innerHTML=`<p class="zh">共 ${all.length} 個${all.length>rows.length?`，先顯示前 ${rows.length} 個`:''}</p>`+rows.map(x=>`<div class="wl"><div><b>${esc(x.w)}</b> <span class="zh">${esc(x.p)}</span> <span class="box">${boxName(S.vocab[x.w])}</span><br>${esc(x.z)}<br><span class="zh">${esc(x.e)}</span></div><button class="btn b3 icon need-tts" data-w="${esc(x.w)}" aria-label="唸出 ${esc(x.w)}">🔊</button></div>`).join('')+(all.length>rows.length?'<div class="row mt" style="justify-content:center"><button class="btn b3" id="wmore">再顯示 200 個</button></div>':'')+(all.length?'':'<p class="zh">找不到。</p>')};
+  $('#wlist').innerHTML=`<p class="zh">共 ${all.length} 個${all.length>rows.length?`，先顯示前 ${rows.length} 個`:''}</p>`+rows.map(x=>`<div class="wl"><div><b>${esc(x.w)}</b> <span class="zh">${esc(x.p)}</span> <span class="box">${boxName(S.vocab[x.w])}</span>${hasDict(x.w)?` <a class="dlk" href="${dictH(x.w)}" target="_blank" rel="noopener">查字典 ↗</a>`:''}<br>${esc(x.z)}<br><span class="zh">${esc(x.e)}</span></div><button class="btn b3 icon need-tts" data-w="${esc(x.w)}" aria-label="唸出 ${esc(x.w)}">🔊</button></div>`).join('')+(all.length>rows.length?'<div class="row mt" style="justify-content:center"><button class="btn b3" id="wmore">再顯示 200 個</button></div>':'')+(all.length?'':'<p class="zh">找不到。</p>')};
  $('#wq').oninput=()=>{lim=200;draw()};$('#wlist').onclick=e=>{const b=e.target.closest('button');if(!b)return;if(b.id==='wmore'){lim+=200;draw();return}say(b.dataset.w)};draw();
 }
 
@@ -15825,7 +17136,7 @@ function showGuide(){markSeen();overlay(`<div class="guide"><h2 style="text-alig
  <h3>2. 適用對象</h3><ul><li>準備托福（TOEFL iBT）的高中生和大學生。</li><li>打算出國留學、交換或申請研究所，想先加強學術英文的人。</li><li>想每天花一點時間累積英文單字、練習開口說的上班族和一般學習者。</li><li>單字以托福和大學課堂程度為主，有高中英文基礎會比較容易上手。</li></ul>
  <h3>3. 暱稱或匿名</h3><p>第一次打開時，會先問怎麼稱呼你：輸入暱稱，或選「匿名使用」。請不要用真實姓名。之後要改名，或同一支手機要加入其他人，點首頁最上方、照片上面的名字（切換），再按「＋新增」；也可以在「進度」改名。</p>
  <h3>4. 首頁</h3><ul><li>按大大的「開始今日練習」，會自動帶你到下一個還沒做完的部分。</li><li>三個方格是今天的三項練習：單字、短口說、長口說。打勾代表完成，點一下可以再練一次。</li><li>按鈕下面的計分板顯示連續天數、完成天數和離愛的鼓勵還有幾天；再下面是「題庫進度」（預計哪一天練完整個題庫）和「持續練習的獎勵」說明。</li><li>有排行榜成員今天完成時，會出現一行「今日動態」。</li><li>方格下方是「最近三次托福考試」卡片。</li><li>其他練習（小測驗、單字表、跟著說、聊一聊）、托福官網、考試日期和本說明，都在最下面的「更多練習與連結」。</li></ul>
- <h3>5. 每日練習</h3><ul><li><b>50 個單字：</b>上方會顯示現在是第幾個字（例如 3 / 50）。每天的字數可以在「進度」改成 20、30、40 或 50 個。按「看中文」翻面，再按「記住了　下一個字 →」或「還不熟　下一個字 →」，就會進到下一個字；不熟的字之後會再出現。</li><li><b>10 題短口說：</b>用每個單字說一句話。</li><li><b>3 題長口說：</b>每題說 45 到 60 秒：回答、理由、舉例。</li></ul><p class="zh">每天日期一換，就有新的一組。單字、題目和範例答案都是英文，旁邊附中文。</p>
+ <h3>5. 每日練習</h3><ul><li><b>50 個單字：</b>上方會顯示現在是第幾個字（例如 3 / 50）。每天的字數可以在「進度」改成 20、30、40 或 50 個。按「看中文」翻面，再按「記住了　下一個字 →」或「還不熟　下一個字 →」，就會進到下一個字；不熟的字之後會再出現。</li><li><b>10 題短口說：</b>用每個單字說一句話。</li><li><b>3 題長口說：</b>每題說 45 到 60 秒：回答、理由、舉例。</li></ul><p><b>查字典：</b>單字卡翻面後、單字表和短口說的單字旁邊都有「查字典」，會在新分頁打開<a href="https://darhsin.github.io/dictionary/" target="_blank" rel="noopener">英漢字典 ↗</a>，直接跳到那個字，可以看更多解釋、發音和例句。首頁「更多練習與連結」和「單字」頁也能打開字典。</p><p class="zh">每天日期一換，就有新的一組。單字、題目和範例答案都是英文，旁邊附中文。</p>
  <h3>6. 題庫有多少</h3><ul><li><b>單字：</b>共 12,006 個托福與學術常用字詞，從常見字排到進階字，不重複。每天 50 個（新字加上該複習的字），大約 240 到 340 天可以學完一輪。</li><li><b>短口說：</b>共 906 種題型，每天 10 題，每題搭配當天的單字，所以每天的題目都不一樣。</li><li><b>長口說：</b>共 901 題生活、校園與議題討論，每天 3 題，大約 300 天不會重複。</li></ul><p class="zh">原本的學習進度都會保留，新加入的字會接在後面。</p>
  <h3>7. 怎麼開口說</h3><ul><li>有「● 開始說」按鈕時，按下就能直接說，說完按「■ 說完了」。</li><li><b>iPhone／iPad：</b>點回答框，按鍵盤上的 🎤。</li><li><b>Windows：</b>點回答框，按 <kbd>Windows</kbd> 鍵 + <kbd>H</kbd>。</li><li>也可以直接打字。</li></ul>
  <h3>8. 評分與範例答案</h3><p>每題 1 到 5 顆星，附建議和範例答案。登入 Claude 時由 Claude 評分，回饋以英文為主、附中文，範例答案也會針對題目另外寫；沒有登入時是簡易評分，看長度、用字變化和連接詞，範例答案則用 App 內建、每題寫好的版本。</p><p>範例答案下方有「播放範例」和「停止」：播放會用美式英語唸出整段，想再聽一次就再按播放。建議先看一遍、聽一遍，再自己照著說一次。iPhone 如果聽不到聲音，請關掉側邊的靜音開關並調大音量。</p>
